@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Connect - Restaurant International</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+
+        .search-container { background: linear-gradient(135deg, #e74c3c, #c0392b); padding: 1rem 2rem; position: fixed; top: 70px; width: 100%; z-index: 999; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .search-box { max-width: 600px; margin: 0 auto; display: flex; gap: 10px; }
+        .search-box input { flex: 1; padding: 0.8rem 1.5rem; border: none; border-radius: 50px; font-size: 1rem; outline: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .search-box button { background: #2c3e50; color: white; border: none; padding: 0.8rem 2rem; border-radius: 50px; cursor: pointer; font-weight: bold; transition: background 0.3s; white-space: nowrap; }
+        .search-box button:hover { background: #1a252f; }
+        .no-results { text-align: center; padding: 2rem; color: #e74c3c; font-size: 1.2rem; display: none; }
+        .search-highlight { animation: highlightPulse 1s ease; }
+        @keyframes highlightPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); } 50% { box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); } }
+
+        nav { background: linear-gradient(135deg, #1a1a1a, #2c3e50); padding: 1rem 2rem; position: fixed; width: 100%; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: #fff; font-size: 1.8rem; font-weight: bold; text-decoration: none; display: flex; align-items: center; }
+        .logo i { margin-right: 10px; color: #e74c3c; }
+        .nav-links { display: flex; list-style: none; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: #fff; text-decoration: none; font-size: 1.1rem; transition: color 0.3s; position: relative; }
+        .nav-links a:hover { color: #e74c3c; }
+        .nav-links a::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0; background-color: #e74c3c; transition: width 0.3s; }
+        .nav-links a:hover::after { width: 100%; }
+        .shop-nav-btn { background: #f39c12; color: #fff !important; padding: 0.5rem 1.2rem !important; border-radius: 50px; font-weight: bold; transition: all 0.3s !important; animation: glow 2s infinite; }
+        .shop-nav-btn:hover { background: #e67e22 !important; color: #fff !important; transform: translateY(-2px); }
+        .shop-nav-btn::after { display: none !important; }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 5px rgba(243, 156, 18, 0.5); } 50% { box-shadow: 0 0 20px rgba(243, 156, 18, 0.8); } }
+        .hamburger { display: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+        .whatsapp-float { position: fixed; bottom: 30px; right: 30px; background: #25D366; color: white; width: 60px; height: 60px; border-radius: 50%; text-align: center; font-size: 30px; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); z-index: 1000; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.3s ease; animation: pulse 2s infinite; }
+        .whatsapp-float:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6); }
+        .shop-float { position: fixed; bottom: 110px; right: 30px; background: #f39c12; color: white; width: 60px; height: 60px; border-radius: 50%; text-align: center; font-size: 28px; box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4); z-index: 1000; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.3s ease; animation: pulseShop 2s infinite; }
+        .shop-float:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(243, 156, 18, 0.6); }
+        @keyframes pulseShop { 0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(243, 156, 18, 0); } 100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+        .whatsapp-tooltip, .shop-tooltip { position: absolute; right: 70px; background: white; color: #333; padding: 8px 15px; border-radius: 20px; font-size: 14px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+        .whatsapp-float:hover .whatsapp-tooltip, .shop-float:hover .shop-tooltip { opacity: 1; }
+
+        .hero { height: 100vh; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80'); background-size: cover; background-position: center; background-attachment: fixed; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 0 20px; }
+        .hero-content { max-width: 800px; }
+        .hero h1 { font-size: 4rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px; }
+        .hero .slogan { font-size: 2rem; font-weight: bold; margin-bottom: 1.5rem; color: #e74c3c; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); animation: fadeInUp 1s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .hero p { font-size: 1.5rem; margin-bottom: 2rem; color: #ecf0f1; }
+        .hero-buttons { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+        .cta-button { display: inline-block; background: #e74c3c; color: #fff; padding: 1rem 2rem; text-decoration: none; border-radius: 50px; font-size: 1.2rem; font-weight: bold; transition: transform 0.3s, box-shadow 0.3s; }
+        .cta-button:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3); }
+        .cta-button.whatsapp-btn { background: #25D366; }
+        .cta-button.whatsapp-btn:hover { box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3); }
+        .cta-button.shop-btn { background: #f39c12; animation: glow 2s infinite; }
+        .cta-button.shop-btn:hover { background: #e67e22; box-shadow: 0 10px 20px rgba(243, 156, 18, 0.4); }
+
+        .online-shop { padding: 80px 20px; background: linear-gradient(135deg, #1a1a1a, #2c3e50); color: white; text-align: center; }
+        .shop-container { max-width: 900px; margin: 0 auto; }
+        .shop-container h2 { font-size: 2.5rem; margin-bottom: 1rem; color: #f39c12; }
+        .shop-container p { font-size: 1.2rem; margin-bottom: 2rem; color: #ecf0f1; }
+        .shop-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 3rem; }
+        .shop-feature { background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 10px; transition: transform 0.3s; }
+        .shop-feature:hover { transform: translateY(-5px); }
+        .shop-feature i { font-size: 3rem; color: #f39c12; margin-bottom: 1rem; }
+        .shop-feature h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .shop-button { display: inline-block; background: #f39c12; color: #fff; padding: 1.2rem 3rem; text-decoration: none; border-radius: 50px; font-size: 1.3rem; font-weight: bold; transition: all 0.3s; border: 2px solid #f39c12; }
+        .shop-button:hover { background: transparent; color: #f39c12; transform: translateY(-3px); box-shadow: 0 10px 30px rgba(243, 156, 18, 0.3); }
+
+        .about { padding: 100px 20px; background: #f9f9f9; }
+        .about-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        .about-text h2 { font-size: 2.5rem; margin-bottom: 1.5rem; color: #2c3e50; }
+        .about-text .slogan-highlight { font-size: 1.8rem; font-weight: bold; color: #e74c3c; margin-bottom: 1.5rem; font-style: italic; }
+        .about-text p { font-size: 1.1rem; margin-bottom: 1rem; color: #666; }
+        .about-image img { width: 100%; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+        .menu { padding: 120px 20px 100px; background: #fff; }
+        .menu h2 { text-align: center; font-size: 2.5rem; margin-bottom: 1rem; color: #2c3e50; }
+        .menu-subtitle { text-align: center; font-size: 1.2rem; color: #e74c3c; margin-bottom: 1rem; font-weight: bold; }
+        .menu-slogan { text-align: center; font-size: 1.8rem; font-weight: bold; color: #2c3e50; margin-bottom: 3rem; font-style: italic; background: linear-gradient(135deg, #e74c3c, #c0392b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .menu-category { margin-bottom: 4rem; }
+        .menu-category h3 { font-size: 2rem; color: #2c3e50; margin-bottom: 2rem; padding-bottom: 0.5rem; border-bottom: 3px solid #e74c3c; display: inline-block; }
+        .menu-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .menu-card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; }
+        .menu-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+        .menu-card.hidden { display: none; }
+        .menu-card img { width: 100%; height: 180px; object-fit: cover; }
+        .menu-card-content { padding: 1.2rem; }
+        .menu-card h4 { font-size: 1.2rem; margin-bottom: 0.5rem; color: #2c3e50; }
+        .menu-card .price { color: #e74c3c; font-size: 1.2rem; font-weight: bold; }
+        .menu-card .origin { color: #7f8c8d; font-style: italic; margin: 0.5rem 0; display: flex; align-items: center; font-size: 0.9rem; }
+        .menu-card .origin i { margin-right: 5px; }
+        .menu-card .description { color: #666; margin: 0.5rem 0; line-height: 1.4; font-size: 0.9rem; }
+        .spicy-badge { display: inline-block; background: #ff6b6b; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.8rem; margin-left: 5px; }
+        .veggie-badge { display: inline-block; background: #27ae60; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.8rem; margin-left: 5px; }
+        .fresh-badge { display: inline-block; background: #3498db; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.8rem; margin-left: 5px; }
+        .card-buttons { display: flex; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; }
+        .order-btn { display: inline-block; background: #25D366; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 25px; font-size: 0.9rem; transition: background 0.3s, transform 0.3s; flex: 1; text-align: center; min-width: 100px; }
+        .order-btn:hover { background: #1fb954; transform: translateY(-2px); }
+        .order-btn i { margin-right: 5px; }
+        .buy-btn { display: inline-block; background: #f39c12; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 25px; font-size: 0.9rem; transition: background 0.3s, transform 0.3s; flex: 1; text-align: center; min-width: 100px; }
+        .buy-btn:hover { background: #e67e22; transform: translateY(-2px); }
+        .buy-btn i { margin-right: 5px; }
+
+        .gallery { padding: 100px 20px; background: #f9f9f9; }
+        .gallery h2 { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; color: #2c3e50; }
+        .gallery-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .gallery-grid img { width: 100%; height: 250px; object-fit: cover; border-radius: 10px; transition: transform 0.3s; }
+        .gallery-grid img:hover { transform: scale(1.05); }
+
+        .contact { padding: 100px 20px; background: #fff; }
+        .contact-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+        .contact-info h2 { font-size: 2.5rem; margin-bottom: 1.5rem; color: #2c3e50; }
+        .contact-details { margin-top: 2rem; }
+        .contact-details p { margin-bottom: 1rem; font-size: 1.1rem; }
+        .contact-details i { color: #e74c3c; margin-right: 10px; width: 20px; }
+        .contact-buttons { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+        .whatsapp-contact-btn { display: inline-block; background: #25D366; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 50px; font-size: 1.1rem; font-weight: bold; transition: transform 0.3s, box-shadow 0.3s; }
+        .whatsapp-contact-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3); }
+        .whatsapp-contact-btn i { margin-right: 10px; color: white; }
+        .shop-contact-btn { display: inline-block; background: #f39c12; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 50px; font-size: 1.1rem; font-weight: bold; transition: transform 0.3s, box-shadow 0.3s; }
+        .shop-contact-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(243, 156, 18, 0.3); }
+        .shop-contact-btn i { margin-right: 10px; color: white; }
+        .contact-form input, .contact-form textarea { width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid #ddd; border-radius: 5px; font-size: 1rem; font-family: inherit; }
+        .contact-form textarea { height: 150px; resize: vertical; }
+        .contact-form button { background: #e74c3c; color: #fff; border: none; padding: 1rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: background 0.3s; }
+        .contact-form button:hover { background: #c0392b; }
+
+        footer { background: #1a1a1a; color: #fff; text-align: center; padding: 2rem; }
+        .footer-slogan { font-size: 1.5rem; font-weight: bold; color: #e74c3c; margin-bottom: 1rem; }
+        .footer-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .footer-links a { color: #f39c12; text-decoration: none; font-weight: bold; transition: color 0.3s; }
+        .footer-links a:hover { color: #e67e22; }
+        .social-links { margin-bottom: 1rem; }
+        .social-links a { color: #fff; margin: 0 10px; font-size: 1.5rem; transition: color 0.3s; }
+        .social-links a:hover { color: #e74c3c; }
+
+        @media (max-width: 768px) {
+            .search-container { top: 60px; padding: 0.8rem 1rem; }
+            .search-box { flex-direction: column; }
+            .menu { padding-top: 140px; }
+            .hamburger { display: block; }
+            .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #1a1a1a; flex-direction: column; text-align: center; padding: 1rem; }
+            .nav-links.active { display: flex; }
+            .hero h1 { font-size: 2.5rem; }
+            .hero .slogan { font-size: 1.5rem; }
+            .hero p { font-size: 1.2rem; }
+            .about-container, .contact-container { grid-template-columns: 1fr; }
+            .cta-button { display: block; margin: 10px auto; width: 80%; }
+            .hero-buttons { flex-direction: column; }
+            .card-buttons { flex-direction: column; }
+            .contact-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="#home" class="logo"><i class="fas fa-utensils"></i> Food Connect</a>
+            <div class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Accueil</a></li>
+                <li><a href="#about">À propos</a></li>
+                <li><a href="#menu">Menu</a></li>
+                <li><a href="#gallery">Galerie</a></li>
+                <li><a href="#shop">Boutique</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="https://www.foodconnect-boutique.com" target="_blank" class="shop-nav-btn"><i class="fas fa-shopping-cart"></i> Commander</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Rechercher un plat... (ex: Garba, Mafé, Bissap...)">
+            <button onclick="searchMenu()"><i class="fas fa-search"></i> Rechercher</button>
+        </div>
+    </div>
+
+    <a href="https://www.foodconnect-boutique.com" target="_blank" class="shop-float"><i class="fas fa-shopping-bag"></i><span class="shop-tooltip">Boutique Food Connect</span></a>
+    <a href="https://wa.me/24107773881?text=Bonjour%20Food%20Connect%20!" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i><span class="whatsapp-tooltip">Commander sur WhatsApp</span></a>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Food Connect</h1>
+            <div class="slogan">"Un plat, une identité"</div>
+            <p>Un voyage culinaire à travers les continents</p>
+            <div class="hero-buttons">
+                <a href="#menu" class="cta-button">Découvrir Notre Menu</a>
+                <a href="https://www.foodconnect-boutique.com" target="_blank" class="cta-button shop-btn"><i class="fas fa-shopping-cart"></i> Commander en Ligne</a>
+                <a href="https://wa.me/24107773881?text=Bonjour%20Food%20Connect%20!" class="cta-button whatsapp-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="shop" class="online-shop">
+        <div class="shop-container">
+            <h2>🛒 Boutique en Ligne Food Connect</h2>
+            <p>Commandez vos plats préférés directement sur notre boutique et faites-vous livrer à domicile !</p>
+            <div class="shop-features">
+                <div class="shop-feature"><i class="fas fa-motorcycle"></i><h3>Livraison Rapide</h3><p>30-45 minutes</p></div>
+                <div class="shop-feature"><i class="fas fa-credit-card"></i><h3>Paiement Sécurisé</h3><p>CB, PayPal, Mobile Money</p></div>
+                <div class="shop-feature"><i class="fas fa-clock"></i><h3>24h/24 - 7j/7</h3><p>Commandez quand vous voulez</p></div>
+                <div class="shop-feature"><i class="fas fa-tag"></i><h3>Promotions</h3><p>Offres exclusives</p></div>
+            </div>
+            <a href="https://www.foodconnect-boutique.com" target="_blank" class="shop-button"><i class="fas fa-shopping-cart"></i> Accéder à la Boutique</a>
+            <p style="margin-top:1rem;font-size:0.9rem;color:#bdc3c7;">www.foodconnect-boutique.com</p>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="about-container">
+            <div class="about-text">
+                <h2>Notre Histoire</h2>
+                <div class="slogan-highlight">"Un plat, une identité"</div>
+                <p>Food Connect est né d'une passion pour la cuisine internationale. Depuis 2018, nous proposons un voyage gustatif unique aux quatre coins du monde.</p>
+                <p>Notre équipe de chefs internationaux prépare chaque plat avec authenticité. Commandez sur <a href="https://www.foodconnect-boutique.com" target="_blank" style="color:#f39c12;font-weight:bold;">www.foodconnect-boutique.com</a></p>
+            </div>
+            <div class="about-image"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" alt="Restaurant"></div>
+        </div>
+    </section>
+
+    <section id="menu" class="menu">
+        <h2>Notre Menu International</h2>
+        <p class="menu-subtitle">Un voyage culinaire à travers les 5 continents</p>
+        <p class="menu-slogan">"Un plat, une identité"</p>
+        <p class="no-results" id="noResults">❌ Aucun plat trouvé.</p>
+
+        <div class="menu-category"><h3>🌍 Spécialités Africaines</h3><div class="menu-grid">
+            <div class="menu-card" data-name="Garba Attiéké Thon Côte d'Ivoire"><img src="https://images.unsplash.com/photo-1511910849306-9c2dc0e84f7a?w=400&h=300&fit=crop" alt="Garba"><div class="menu-card-content"><h4>Garba <span class="spicy-badge">Épicé</span></h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Côte d'Ivoire</p><p class="description">Attiéké, poisson thon frit, sauce pimentée</p><p class="price">14.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Garba%2014.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Mafé Ragoût Arachide Sénégal"><img src="https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&h=300&fit=crop" alt="Mafé"><div class="menu-card-content"><h4>Mafé <span class="spicy-badge">Épicé</span></h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Sénégal</p><p class="description">Ragoût de viande, sauce arachide</p><p class="price">17.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Mafé%2017.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Foufou Sauce Graine Manioc Igname"><img src="https://images.unsplash.com/photo-1604329760661-e71ee3a7a3b4?w=400&h=300&fit=crop" alt="Foufou"><div class="menu-card-content"><h4>Foufou & Sauce Graine</h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Afrique de l'Ouest</p><p class="description">Pâte manioc/igname, sauce noix de palme</p><p class="price">16.50 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Foufou%2016.50€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Yassa Poulet Citron Sénégal"><img src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400&h=300&fit=crop" alt="Yassa"><div class="menu-card-content"><h4>Yassa Poulet</h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Sénégal / Gambie</p><p class="description">Poulet mariné citron, oignons caramélisés</p><p class="price">15.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Yassa%2015.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Alloco Banane Plantain Végétarien"><img src="https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=400&h=300&fit=crop" alt="Alloco"><div class="menu-card-content"><h4>Alloco <span class="veggie-badge">Végétarien</span></h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Côte d'Ivoire</p><p class="description">Bananes plantains frites croustillantes</p><p class="price">10.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Alloco%2010.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Tajine Agneau Pruneaux Maroc"><img src="https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=400&h=300&fit=crop" alt="Tajine"><div class="menu-card-content"><h4>Tajine d'Agneau</h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Maroc</p><p class="description">Tajine pruneaux, amandes et miel</p><p class="price">22.00 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Tajine%2022.00€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Thiéboudienne Riz Poisson Sénégal"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=300&fit=crop" alt="Thieboudienne"><div class="menu-card-content"><h4>Thiéboudienne</h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Sénégal</p><p class="description">Riz au poisson, légumes, sauce tomate</p><p class="price">18.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Thieboudienne%2018.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Ndolé Feuilles Amères Cameroun"><img src="https://images.unsplash.com/photo-1548940740-204726a19be3?w=400&h=300&fit=crop" alt="Ndolé"><div class="menu-card-content"><h4>Ndolé</h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Cameroun</p><p class="description">Feuilles amères, arachides, viande</p><p class="price">16.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Ndolé%2016.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Poulet DG Plantain Cameroun"><img src="https://images.unsplash.com/photo-1598103442097-8b731b7a5b5e?w=400&h=300&fit=crop" alt="Poulet DG"><div class="menu-card-content"><h4>Poulet DG <span class="spicy-badge">Épicé</span></h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Cameroun</p><p class="description">Poulet sauté, plantains, légumes</p><p class="price">19.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Poulet%20DG%2019.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Couscous Royal Merguez Maghreb"><img src="https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=400&h=300&fit=crop" alt="Couscous"><div class="menu-card-content"><h4>Couscous Royal</h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Maghreb</p><p class="description">Semoule, légumes, merguez, agneau</p><p class="price">21.00 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Couscous%20Royal%2021.00€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Poisson Braisé Afrique Ouest"><img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&h=300&fit=crop" alt="Poisson Braisé"><div class="menu-card-content"><h4>Poisson Braisé</h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Afrique de l'Ouest</p><p class="description">Poisson braisé feu de bois, épices</p><p class="price">17.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Poisson%20Braisé%2017.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+        </div></div>
+
+        <div class="menu-category"><h3>🥤 Boissons & Desserts</h3><div class="menu-grid">
+            <div class="menu-card" data-name="Eau Minérale Fraîche"><img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400&h=300&fit=crop" alt="Eau"><div class="menu-card-content"><h4>Eau Minérale <span class="fresh-badge">Fraîche</span></h4><p class="description">Eau de source naturelle</p><p class="price">2.00 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Eau%20Minérale%202.00€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Bissap Hibiscus Jus Maison"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop" alt="Bissap"><div class="menu-card-content"><h4>Bissap <span class="fresh-badge">Fait Maison</span></h4><p class="origin"><i class="fas fa-map-marker-alt"></i> Afrique de l'Ouest</p><p class="description">Jus de fleurs d'hibiscus</p><p class="price">4.00 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Bissap%204.00€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Cocktail Maison Fruits Exotiques"><img src="https://images.unsplash.com/photo-1536935338788-846bb9981813?w=400&h=300&fit=crop" alt="Cocktail"><div class="menu-card-content"><h4>Cocktail Maison</h4><p class="description">Mélange de fruits exotiques</p><p class="price">6.00 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Cocktail%20Maison%206.00€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+            <div class="menu-card" data-name="Glace Crème Vanille Dessert"><img src="https://images.unsplash.com/photo-1488900128323-21503983a07e?w=400&h=300&fit=crop" alt="Glace"><div class="menu-card-content"><h4>Glace à la Crème <span class="fresh-badge">Dessert</span></h4><p class="description">Glace onctueuse vanille Madagascar</p><p class="price">5.00 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Glace%20Crème%205.00€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://www.foodconnect-boutique.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i> Acheter</a></div></div></div>
+        </div></div>
+    </section>
+
+    <section id="gallery" class="gallery">
+        <h2>Galerie</h2>
+        <div class="gallery-grid">
+            <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?w=400&h=300&fit=crop" alt="Restaurant">
+            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&h=300&fit=crop" alt="Plat">
+            <img src="https://images.unsplash.com/photo-1514326640560-7d063ef2aed5?w=400&h=300&fit=crop" alt="Cocktails">
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=300&fit=crop" alt="Plat principal">
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="contact-container">
+            <div class="contact-info">
+                <h2>Contactez-Nous</h2>
+                <p>Réservez votre table ou commandez en ligne</p>
+                <div class="contact-details">
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Avenue des Gourmets, 75008 Paris</p>
+                    <p><i class="fas fa-phone"></i> +33 1 23 45 67 89</p>
+                    <p><i class="fab fa-whatsapp"></i> +241 07 77 38 81</p>
+                    <p><i class="fas fa-envelope"></i> info@foodconnect.fr</p>
+                    <p><i class="fas fa-globe"></i> www.foodconnect-boutique.com</p>
+                    <p><i class="fas fa-clock"></i> Lun-Sam: 11h00 - 23h00</p>
+                </div>
+                <div class="contact-buttons">
+                    <a href="https://www.foodconnect-boutique.com" target="_blank" class="shop-contact-btn"><i class="fas fa-shopping-cart"></i> Commander en Ligne</a>
+                    <a href="https://wa.me/24107773881" class="whatsapp-contact-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                </div>
+            </div>
+            <form class="contact-form" id="contactForm">
+                <input type="text" placeholder="Votre nom" required>
+                <input type="email" placeholder="Votre email" required>
+                <input type="tel" placeholder="Votre téléphone">
+                <textarea placeholder="Votre message..." required></textarea>
+                <button type="submit">Envoyer le message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-slogan">"Un plat, une identité"</div>
+        <div class="footer-links"><a href="https://www.foodconnect-boutique.com" target="_blank"><i class="fas fa-shopping-bag"></i> www.foodconnect-boutique.com</a></div>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-tiktok"></i></a>
+            <a href="https://wa.me/24107773881" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            <a href="https://www.foodconnect-boutique.com" target="_blank"><i class="fas fa-shopping-bag"></i></a>
+        </div>
+        <p>&copy; 2024 Food Connect - Restaurant International. Tous droits réservés.</p>
+        <p style="color:#f39c12;"><i class="fas fa-shopping-cart"></i> Boutique : www.foodconnect-boutique.com</p>
+        <p><i class="fab fa-whatsapp"></i> WhatsApp : +241 07 77 38 81</p>
+    </footer>
+
+    <script>
+        function toggleMenu() { document.getElementById('navLinks').classList.toggle('active'); }
+        
+        function searchMenu() {
+            var term = document.getElementById('searchInput').value.toLowerCase().trim();
+            var cards = document.querySelectorAll('.menu-card');
+            var cats = document.querySelectorAll('.menu-category');
+            var noRes = document.getElementById('noResults');
+            var count = 0;
+            cards.forEach(function(c) {
+                var d = (c.getAttribute('data-name') || '').toLowerCase();
+                var t = (c.querySelector('h4') ? c.querySelector('h4').textContent : '').toLowerCase();
+                var desc = (c.querySelector('.description') ? c.querySelector('.description').textContent : '').toLowerCase();
+                var o = (c.querySelector('.origin') ? c.querySelector('.origin').textContent : '').toLowerCase();
+                if (term === '' || d.indexOf(term) > -1 || t.indexOf(term) > -1 || desc.indexOf(term) > -1 || o.indexOf(term) > -1) {
+                    c.classList.remove('hidden'); count++;
+                } else { c.classList.add('hidden'); }
+            });
+            cats.forEach(function(cat) {
+                var v = cat.querySelectorAll('.menu-card:not(.hidden)');
+                cat.style.display = v.length === 0 ? 'none' : 'block';
+            });
+            noRes.style.display = (count === 0 && term !== '') ? 'block' : 'none';
+            if (term === '') cats.forEach(function(cat) { cat.style.display = 'block'; });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.nav-links a').forEach(function(l) { l.addEventListener('click', function() { document.getElementById('navLinks').classList.remove('active'); }); });
+            document.querySelectorAll('a[href^="#"]').forEach(function(a) { a.addEventListener('click', function(e) { e.preventDefault(); var t = document.querySelector(this.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
+            var si = document.getElementById('searchInput');
+            if (si) { si.addEventListener('input', searchMenu); si.addEventListener('keypress', function(e) { if (e.key === 'Enter') searchMenu(); }); }
+            var cf = document.getElementById('contactForm');
+            if (cf) { cf.addEventListener('submit', function(e) { e.preventDefault(); alert('Message envoyé !\n\nBoutique : www.foodconnect-boutique.com\nWhatsApp : +241 07 77 38 81'); cf.reset(); }); }
+        });
+
+        window.addEventListener('scroll', function() {
+            var n = document.querySelector('nav');
+            if (n) { n.style.background = window.scrollY > 50 ? 'rgba(26,26,26,0.95)' : 'linear-gradient(135deg, #1a1a1a, #2c3e50)'; }
+        });
+    </script>
+</body>
+</html>
